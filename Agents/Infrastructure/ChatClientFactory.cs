@@ -116,19 +116,9 @@ public static class ChatClientFactory
 
         logger?.LogInformation("Creating GitHub Copilot SDK chat client for model: {Model}", modelId);
 
-        var options = new CopilotClientOptions
-        {
-            UseStdio = true
-        };
-
-        if (!string.IsNullOrEmpty(githubToken))
-        {
-            options.GitHubToken = githubToken;
-        }
-
-        // Don't pass the app logger to the SDK — it produces very verbose
-        // internal JSON-RPC tracing that floods the console output.
-        return new CopilotChatClient(modelId, options);
+        // Pass null options so CopilotChatClient uses new CopilotClient() — the same
+        // parameterless constructor that successfully authenticates in ListModelsAsync().
+        return new CopilotChatClient(modelId, options: null);
     }
 
     /// <summary>

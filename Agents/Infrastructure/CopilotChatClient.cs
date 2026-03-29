@@ -33,14 +33,21 @@ public sealed class CopilotChatClient : IChatClient, IAsyncDisposable
         _model = model ?? throw new ArgumentNullException(nameof(model));
         _logger = logger;
 
-        // Merge logger into options if provided
-        var clientOptions = options ?? new CopilotClientOptions();
-        if (logger != null)
+        // Use parameterless CopilotClient when no options are needed — this matches the
+        // same auth path used by CopilotClient.ListModelsAsync() which is known to work.
+        if (options == null && logger == null)
         {
-            clientOptions.Logger = logger;
+            _client = new CopilotClient();
         }
-
-        _client = new CopilotClient(clientOptions);
+        else
+        {
+            var clientOptions = options ?? new CopilotClientOptions();
+            if (logger != null)
+            {
+                clientOptions.Logger = logger;
+            }
+            _client = new CopilotClient(clientOptions);
+        }
     }
 
     /// <summary>
